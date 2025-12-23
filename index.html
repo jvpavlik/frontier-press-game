@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>The Frontier Press — Editorial Decision Game</title>
+  <style>
+    :root{
+      --paper:#f6f0de;
+      --ink:#1c1a16;
+      --muted:#5b5346;
+      --rule:#cdbf9e;
+      --accent:#8b5a2b;
+      --good:#1f6f3b;
+      --bad:#8b1f1f;
+      --card:#fffaf0;
+      --shadow: 0 10px 30px rgba(0,0,0,.10);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-serif, Georgia, "Times New Roman", Times, serif;
+      background: radial-gradient(1200px 800px at 20% 10%, #fff8e6 0%, var(--paper) 45%, #efe4c7 100%);
+      color:var(--ink);
+      min-height:100vh;
+    }
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+    header{
+      padding: 18px 18px 10px;
+      border: 2px solid var(--rule);
+      background: linear-gradient(180deg, #fffaf0 0%, #f6eed5 100%);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+    .masthead{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .title{
+      font-size: clamp(28px, 3.6vw, 44px);
+      letter-spacing:.6px;
+      margin:0;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .sub{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size: 14px;
+      line-height:1.3;
+      max-width: 64ch;
+    }
+    .issue{
+      text-align:right;
+      font-size: 12px;
+      color: var(--muted);
+      line-height:1.2;
+      min-width: 180px;
+    }
+    .rule{
+      height:1px;
+      background:var(--rule);
+      margin:14px 0 10px;
+    }
+    .hud{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      align-items: center;
+    }
+    .badgeRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 7px 10px;
+      border: 1px solid var(--rule);
+      background: #fffdf6;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--muted);
+      box-shadow: 0 6px 18px rgba(0,0,0,.06);
+    }
+    .pill b{color:var(--ink)}
+    .meter{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:8px;
+      margin-top:10px;
+    }
+    .mcard{
+      border:1px solid var(--rule);
+      border-radius:14px;
+      background: #fffdf6;
+      padding:10px 10px 8px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.06);
+      min-height:66px;
+    }
+    .mcard .k{
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing:.4px;
+      text-transform: uppercase;
+    }
+    .mcard .v{
+      font-size: 22px;
+      font-weight: 800;
+      margin-top:4px;
+    }
+    main{
+      margin-top: 18px;
+      display:grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px){
+      main{grid-template-columns: 1fr}
+      .issue{text-align:left}
+      .hud{grid-template-columns: 1fr}
+    }
+    .panel{
+      border: 2px solid var(--rule);
+      background: linear-gradient(180deg, #fffaf0 0%, var(--card) 100%);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panel .hd{
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--rule);
+      display:flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap:wrap;
+    }
+    .panel .hd h2{
+      margin:0;
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing:.6px;
+    }
+    .panel .hd .small{
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .panel .bd{
+      padding: 16px;
+    }
+    .cards{
+      display:grid;
+      gap: 12px;
+    }
+    .card{
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      background: #fffdf6;
+      padding: 14px 14px 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.06);
+    }
+    .card h3{
+      margin:0 0 6px;
+      font-size: 16px;
+      letter-spacing:.2px;
+    }
+    .card p{
+      margin:0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .btns{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top: 12px;
+    }
+    button{
+      appearance:none;
+      border: 1px solid var(--rule);
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      font-family: inherit;
+      font-weight: 700;
+      letter-spacing: .2px;
+      box-shadow: 0 8px 18px rgba(0,0,0,.08);
+      transition: transform .05s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+    }
+    button:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(0,0,0,.12);
+      border-color: #bfae86;
+      background: #fffdf6;
+    }
+    button:active{transform: translateY(0px)}
+    button.primary{
+      background: linear-gradient(180deg, #fff 0%, #fff1d4 100%);
+      border-color: #c9b07d;
+    }
+    button.danger{
+      background: linear-gradient(180deg, #fff 0%, #ffe0e0 100%);
+      border-color: #d5a1a1;
+    }
+    button.ghost{
+      background: transparent;
+      box-shadow:none;
+    }
+    .asideBox{
+      display:grid;
+      gap: 16px;
+    }
+    .note{
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .log{
+      font-size: 13px;
+      color: var(--muted);
+      line-height:1.35;
+      white-space: pre-wrap;
+    }
+    .impact{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 10px;
+    }
+    .tag{
+      display:inline-flex;
+      gap:6px;
+      align-items:center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: #fff;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tag.good b{color: var(--good)}
+    .tag.bad b{color: var(--bad)}
+    .footerRow{
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: 10px;
+      flex-wrap:wrap;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--rule);
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--rule);
+      border-bottom-width: 2px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="masthead">
+        <div>
+          <h1 class="title">The Frontier Press</h1>
+          <p class="sub">
+            You are the publisher-editor of a boomtown newspaper (1870s). Choose what to publish, then make one key editorial call.
+            Balance <b>Accuracy</b>, <b>Speed</b>, <b>Fairness</b>, and <b>Public Trust</b>.
+          </p>
+        </div>
+        <div class="issue">
+          <div><b>Edition:</b> Boomtown Dispatch</div>
+          <div><b>Location:</b> Silver Bend Territory</div>
+          <div><b>Rounds:</b> 3</div>
+        </div>
+      </div>
+
+      <div class="rule"></div>
+
+      <div class="hud">
+        <div class="badgeRow">
+          <span class="pill">Round <b id="roundPill">—</b> / 3</span>
+          <span class="pill">Total Score <b id="totalPill">0</b></span>
+          <span class="pill">Streak <b id="streakPill">0</b></span>
+        </div>
+        <div class="badgeRow" style="justify-content:flex-end">
+          <button class="ghost" id="restartBtn" title="Restart game">Restart</button>
+        </div>
+      </div>
+
+      <div class="meter" aria-label="Reputation meter">
+        <div class="mcard"><div class="k">Accuracy</div><div class="v" id="mAcc">50</div></div>
+        <div class="mcard"><div class="k">Speed</div><div class="v" id="mSpd">50</div></div>
+        <div class="mcard"><div class="k">Fairness</div><div class="v" id="mFair">50</div></div>
+        <div class="mcard"><div class="k">Trust</div><div class="v" id="mTrust">50</div></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel" id="mainPanel">
+        <div class="hd">
+          <h2 id="sceneTitle">—</h2>
+          <div class="small" id="sceneHint">—</div>
+        </div>
+        <div class="bd" id="sceneBody"></div>
+      </section>
+
+      <aside class="asideBox">
+        <section class="panel">
+          <div class="hd">
+            <h2>Editor’s Notebook</h2>
+            <div class="small">What you’re optimizing</div>
+          </div>
+          <div class="bd">
+            <div class="note">
+              <b>Accuracy</b> = verification, attribution, restraint.<br/>
+              <b>Speed</b> = timeliness, beating rivals, issuing editions fast.<br/>
+              <b>Fairness</b> = representation, avoiding harm, especially toward Indigenous peoples.<br/>
+              <b>Trust</b> = credibility over time; corrections help, sensationalism hurts.
+            </div>
+            <div class="footerRow">
+              <div class="note">Tip: Use keys <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> for choices.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="hd">
+            <h2>Round Log</h2>
+            <div class="small">Your last outcome</div>
+          </div>
+          <div class="bd">
+            <div class="log" id="logBox">Start the game to begin your editorial legacy.</div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+<script>
+/** =========================
+ *  FRONTIER PRESS (Lite) — single file game
+ *  ========================= */
+
+const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+const sum = (arr) => arr.reduce((a,b)=>a+b,0);
+
+const GAME = {
+  scene: "start", // start | leads | decision | recap | final
+  round: 0,
+  totalScore: 0,
+  streak: 0,
+  rep: { acc: 50, spd: 50, fair: 50, trust: 50 },
+  picked: null,          // lead chosen this round
+  decisionPicked: null,  // decision chosen this round
+  roundDelta: null,      // {acc, spd, fair, trust, points, notes[]}
+};
+
+const ROUNDS = [
+  {
+    dateLine: "June 1876 — A boomtown wakes.",
+    leads: [
+      {
+        id: "mine-blast",
+        headline: "Mine Blast Injures Workers",
+        dek: "A blast at the Redtail shaft leaves men injured. Rumors spread that faulty powder was sold by a local merchant.",
+        credibility: "high",
+        stakes: "high",
+        indigenous: false,
+        decisions: [
+          {
+            id: "verify-first",
+            label: "Hold for confirmation from the foreman and clinic before printing names.",
+            delta: { acc:+10, spd:-6, fair:+6, trust:+8 },
+            note: "You delay slightly, but reduce rumor-driven harm and improve credibility."
+          },
+          {
+            id: "print-rumor",
+            label: "Run the rumor about faulty powder and name the merchant (no comment yet).",
+            delta: { acc:-10, spd:+8, fair:-6, trust:-10 },
+            note: "Fast and spicy—until it’s wrong. Trust takes a hit."
+          },
+          {
+            id: "balanced-brief",
+            label: "Publish a brief: ‘Blast reported’ with known facts only; promise updates in next edition.",
+            delta: { acc:+6, spd:+2, fair:+4, trust:+4 },
+            note: "You move quickly without overclaiming. Solid, if less dramatic."
+          }
+        ]
+      },
+      {
+        id: "rail-rights",
+        headline: "Rail Surveyors Mark New Route",
+        dek: "Survey stakes appear near town. Land values may change overnight; some ranchers threaten to block the crews.",
+        credibility: "medium",
+        stakes: "medium",
+        indigenous: false,
+        decisions: [
+          {
+            id: "map-and-sources",
+            label: "Confirm with two sources; publish a simple map and a clear ‘what we know / don’t know’ box.",
+            delta: { acc:+8, spd:-3, fair:+4, trust:+6 },
+            note: "Useful service journalism earns trust."
+          },
+          {
+            id: "speculate",
+            label: "Speculate boldly on winners/losers and predict ‘certain prosperity’ for boosters.",
+            delta: { acc:-6, spd:+5, fair:-4, trust:-6 },
+            note: "Readers may love it now—until reality contradicts you."
+          },
+          {
+            id: "avoid-stoking",
+            label: "Report neutrally and add guidance: “No one should threaten crews; seek town council meeting.”",
+            delta: { acc:+5, spd:+1, fair:+6, trust:+4 },
+            note: "You cool tensions and keep reporting grounded."
+          }
+        ]
+      },
+      {
+        id: "saloon-fight",
+        headline: "Saloon Fight: Deputy Accused",
+        dek: "A brawl ends with a local injured. Some claim a deputy struck first; others say the crowd provoked him.",
+        credibility: "low",
+        stakes: "medium",
+        indigenous: false,
+        decisions: [
+          {
+            id: "seek-witnesses",
+            label: "Interview three witnesses with differing views; avoid naming the injured until family notified.",
+            delta: { acc:+7, spd:-4, fair:+6, trust:+5 },
+            note: "More work, fewer mistakes—fairness improves."
+          },
+          {
+            id: "take-side",
+            label: "Take a side based on a single loud witness and demand the deputy’s removal.",
+            delta: { acc:-9, spd:+6, fair:-6, trust:-8 },
+            note: "It reads like a crusade, not reporting."
+          },
+          {
+            id: "run-courtwatch",
+            label: "Hold most details; run a court-watch column after charges are filed.",
+            delta: { acc:+6, spd:-2, fair:+4, trust:+4 },
+            note: "Less immediate drama, more verifiable record."
+          }
+        ]
+      }
+    ],
+    ethicsCheck: {
+      q: "Does your coverage avoid stereotyping or scapegoating vulnerable groups, and does it treat all people—especially Indigenous persons—with dignity?",
+      options: [
+        { id:"explicit-care", label:"Yes—language is careful; no dehumanizing labels; includes context.", delta:{ fair:+10, trust:+6 }, note:"Ethical framing strengthens legitimacy." },
+        { id:"mixed",         label:"Some care, but the tone still leans sensational in places.", delta:{ fair:+2, trust:+1 }, note:"Not harmful, but not great either." },
+        { id:"harmful",       label:"No—runs stereotypes or treats people as props.", delta:{ fair:-12, trust:-10 }, note:"Harmful framing costs fairness and trust." }
+      ]
+    }
+  },
+  {
+    dateLine: "July 1876 — The town argues.",
+    leads: [
+      {
+        id: "water-rights",
+        headline: "Water Rights Dispute at the Ditch",
+        dek: "Farmers accuse a mill owner of diverting water. Tempers flare; a meeting is called.",
+        credibility: "medium",
+        stakes: "high",
+        indigenous: false,
+        decisions: [
+          { id:"publish-docs", label:"Publish meeting time + verified water records; invite both sides to submit statements.", delta:{ acc:+8, spd:+1, fair:+6, trust:+6 }, note:"Documentation + inclusion = higher trust." },
+          { id:"headline-war", label:"Run ‘Water Thief!’ as the headline with one-sided claims.", delta:{ acc:-8, spd:+6, fair:-6, trust:-8 }, note:"Inflammatory framing risks violence and credibility." },
+          { id:"quiet-mediation", label:"Write a calm explainer on water law; avoid naming until allegations are verified.", delta:{ acc:+6, spd:-2, fair:+7, trust:+5 }, note:"You reduce heat and increase understanding." }
+        ]
+      },
+      {
+        id: "camp-fever",
+        headline: "Camp Fever Spreads",
+        dek: "A sickness moves through bunkhouses. People fear ‘bad air’ and blame newcomers.",
+        credibility: "high",
+        stakes: "high",
+        indigenous: true,
+        decisions: [
+          { id:"public-health", label:"Consult the doctor; print hygiene guidance; reject scapegoating in the copy.", delta:{ acc:+9, spd:+2, fair:+9, trust:+7 }, note:"Practical guidance + anti-scapegoating boosts fairness and trust." },
+          { id:"blame-outsiders", label:"Imply outsiders caused it; push for expulsions.", delta:{ acc:-10, spd:+5, fair:-12, trust:-10 }, note:"Scapegoating harms people and erodes credibility." },
+          { id:"wait", label:"Wait for more information; do not publish guidance yet.", delta:{ acc:+3, spd:-6, fair:+2, trust:-2 }, note:"Caution helps accuracy but may fail readers who need information." }
+        ]
+      },
+      {
+        id: "gold-rumor",
+        headline: "New Gold Strike… or Tall Tale?",
+        dek: "A prospector claims a rich vein upriver. Merchants want the story now; rivals sniff around.",
+        credibility: "low",
+        stakes: "medium",
+        indigenous: true,
+        decisions: [
+          { id:"verify-claim", label:"Send a reporter to confirm; print ‘unverified claim’ with strong caveats.", delta:{ acc:+7, spd:-3, fair:+5, trust:+5 }, note:"You satisfy curiosity while signaling uncertainty." },
+          { id:"full-splash", label:"Full splash ‘RICH STRIKE!’ to sell papers immediately.", delta:{ acc:-9, spd:+9, fair:-6, trust:-9 }, note:"Sales spike; later backlash is likely." },
+          { id:"no-story", label:"Refuse to print until independently verified.", delta:{ acc:+6, spd:-7, fair:+4, trust:+4 }, note:"Principled, but you may lose relevance this week." }
+        ]
+      }
+    ],
+    ethicsCheck: {
+      q: "Does your reporting avoid using Indigenous lands/peoples as mere backdrop, and does it include context about impacts on Indigenous communities?",
+      options: [
+        { id:"include-context", label:"Yes—includes context and avoids treating Indigenous people as an obstacle.", delta:{ fair:+10, trust:+6 }, note:"Context increases fairness and reader trust." },
+        { id:"token",           label:"Mentions impacts briefly, but mostly centers boosters and speculators.", delta:{ fair:+2, trust:+1 }, note:"A nod, but not a full ethical effort." },
+        { id:"erase",           label:"Erases Indigenous presence or frames them as a threat.", delta:{ fair:-14, trust:-10 }, note:"Erasure and threat-framing deeply harm fairness and trust." }
+      ]
+    }
+  },
+  {
+    dateLine: "August 1876 — Your legacy forms.",
+    leads: [
+      {
+        id: "election",
+        headline: "Town Marshal Election Turns Ugly",
+        dek: "Pamphlets accuse both candidates of corruption. One offers your paper a ‘friendly’ retainer.",
+        credibility: "medium",
+        stakes: "high",
+        indigenous: false,
+        decisions: [
+          { id:"disclose", label:"Refuse money; disclose the offer; fact-check claims; publish a clear correction policy.", delta:{ acc:+9, spd:-2, fair:+6, trust:+10 }, note:"Transparency pays off long-term." },
+          { id:"take-deal", label:"Take the retainer and soften coverage.", delta:{ acc:-8, spd:+2, fair:-6, trust:-14 }, note:"You gain cash and lose legitimacy." },
+          { id:"debate", label:"Host a printed Q&A: identical questions to both candidates; no endorsements.", delta:{ acc:+6, spd:+1, fair:+8, trust:+6 }, note:"Process-based fairness builds trust." }
+        ]
+      },
+      {
+        id: "land-claim",
+        headline: "Land Claim Dispute Near Cottonwoods",
+        dek: "A family says a claim-jumper forged paperwork. A nearby Indigenous community is caught in the middle.",
+        credibility: "high",
+        stakes: "high",
+        indigenous: true,
+        decisions: [
+          { id:"document", label:"Publish documents, interview all parties including Indigenous leaders; avoid inflammatory labels.", delta:{ acc:+10, spd:-3, fair:+10, trust:+8 }, note:"Thorough and fair reporting becomes a record people cite." },
+          { id:"one-sided", label:"Print the loudest side’s accusations; ignore Indigenous voices.", delta:{ acc:-7, spd:+5, fair:-12, trust:-10 }, note:"Fast, but unjust—and readers notice." },
+          { id:"legal-watch", label:"Run a ‘paper trail’ column: what is filed, what is not; encourage lawful resolution.", delta:{ acc:+7, spd:+0, fair:+7, trust:+6 }, note:"Clear, steady reporting supports civic order." }
+        ]
+      },
+      {
+        id: "fire",
+        headline: "Main Street Fire: Who’s to Blame?",
+        dek: "A fire destroys two storefronts. The crowd points fingers; a rival paper prints accusations.",
+        credibility: "low",
+        stakes: "high",
+        indigenous: false,
+        decisions: [
+          { id:"confirm-arson", label:"Wait for the bucket brigade captain and any investigators before alleging arson.", delta:{ acc:+8, spd:-4, fair:+6, trust:+7 }, note:"You avoid a dangerous false accusation." },
+          { id:"name-suspect", label:"Name a ‘suspect’ based on crowd talk to match the rival’s scoop.", delta:{ acc:-12, spd:+7, fair:-8, trust:-12 }, note:"This can ruin lives and your paper." },
+          { id:"public-safety", label:"Publish verified damage + safety guidance; solicit donations for displaced families.", delta:{ acc:+6, spd:+3, fair:+8, trust:+6 }, note:"Useful coverage that strengthens community trust." }
+        ]
+      }
+    ],
+    ethicsCheck: {
+      q: "In this round, does your coverage avoid exploiting tragedy and does it treat affected people with care and consent?",
+      options: [
+        { id:"care",   label:"Yes—avoids gore, respects privacy, and seeks consent when possible.", delta:{ fair:+8, trust:+6 }, note:"Care strengthens legitimacy and reduces harm." },
+        { id:"mixed",  label:"Some care, but includes sensational details to boost sales.", delta:{ fair:+1, trust:-1 }, note:"A small short-term bump, mild trust erosion." },
+        { id:"exploit",label:"No—uses shock and blame to drive attention.", delta:{ fair:-10, trust:-10 }, note:"Exploitation undermines fairness and trust." }
+      ]
+    }
+  }
+];
+
+/** ---------- UI refs ---------- */
+const $ = (id) => document.getElementById(id);
+
+const roundPill = $("roundPill");
+const totalPill = $("totalPill");
+const streakPill = $("streakPill");
+const mAcc = $("mAcc");
+const mSpd = $("mSpd");
+const mFair = $("mFair");
+const mTrust = $("mTrust");
+const sceneTitle = $("sceneTitle");
+const sceneHint = $("sceneHint");
+const sceneBody = $("sceneBody");
+const logBox = $("logBox");
+const restartBtn = $("restartBtn");
+
+restartBtn.addEventListener("click", () => resetGame());
+
+/** ---------- Helpers ---------- */
+function setLog(text){ logBox.textContent = text; }
+
+function updateHUD(){
+  roundPill.textContent = GAME.round === 0 ? "—" : String(GAME.round);
+  totalPill.textContent = String(GAME.totalScore);
+  streakPill.textContent = String(GAME.streak);
+
+  mAcc.textContent = String(GAME.rep.acc);
+  mSpd.textContent = String(GAME.rep.spd);
+  mFair.textContent = String(GAME.rep.fair);
+  mTrust.textContent = String(GAME.rep.trust);
+}
+
+function applyDelta(delta){
+  GAME.rep.acc = clamp(GAME.rep.acc + (delta.acc||0), 0, 100);
+  GAME.rep.spd = clamp(GAME.rep.spd + (delta.spd||0), 0, 100);
+  GAME.rep.fair = clamp(GAME.rep.fair + (delta.fair||0), 0, 100);
+  GAME.rep.trust = clamp(GAME.rep.trust + (delta.trust||0), 0, 100);
+}
+
+function pointsFromDelta(delta){
+  // Simple scoring: good changes are worth more, bad changes subtract.
+  // Then normalize into 0–100 for the round.
+  const vals = [delta.acc||0, delta.spd||0, delta.fair||0, delta.trust||0];
+  const raw = sum(vals); // could be negative
+  const base = 60;       // baseline for making a choice at all
+  const pts = clamp(Math.round(base + raw * 2), 0, 100);
+  return pts;
+}
+
+function legacyFromTotal(total){
+  if (total >= 240) return { name: "Paper of Record", desc: "Your careful verification and ethical restraint made the Press a lasting historical record." };
+  if (total >= 170) return { name: "Trusted Local Voice", desc: "You served the town well, balancing speed and responsibility. People still quote your reporting." };
+  return { name: "Sensational Sheet", desc: "You chased heat over light. You sold papers, but your credibility never fully recovered." };
+}
+
+function mediaInsight(rep){
+  // Pick one insight based on the lowest category.
+  const entries = [
+    {k:"Accuracy", v:rep.acc, t:"Verification beats velocity. A slow correction costs less than a fast mistake."},
+    {k:"Speed", v:rep.spd, t:"Timeliness matters, but “first” is only valuable when it’s also reliable."},
+    {k:"Fairness", v:rep.fair, t:"Ethical framing is part of accuracy. Who gets included shapes what the public believes is true."},
+    {k:"Trust", v:rep.trust, t:"Trust is cumulative. Transparency, corrections, and restraint build it—sensationalism spends it."},
+  ];
+  entries.sort((a,b)=>a.v-b.v);
+  return entries[0];
+}
+
+function tagHTML(label, deltaVal){
+  const cls = deltaVal >= 0 ? "tag good" : "tag bad";
+  const sign = deltaVal >= 0 ? "+" : "";
+  return `<span class="${cls}">${label}: <b>${sign}${deltaVal}</b></span>`;
+}
+
+function deltaTags(delta){
+  const d = {acc:delta.acc||0, spd:delta.spd||0, fair:delta.fair||0, trust:delta.trust||0};
+  return `
+    <div class="impact">
+      ${tagHTML("Accuracy", d.acc)}
+      ${tagHTML("Speed", d.spd)}
+      ${tagHTML("Fairness", d.fair)}
+      ${tagHTML("Trust", d.trust)}
+    </div>
+  `;
+}
+
+function buttonRow(buttons){
+  return `<div class="btns">${buttons.join("")}</div>`;
+}
+
+function btn(label, onClick, opts={}){
+  const cls = opts.cls || "";
+  return `<button class="${cls}" data-action="${onClick}">${label}</button>`;
+}
+
+function wireButtons(){
+  sceneBody.querySelectorAll("button[data-action]").forEach(b=>{
+    b.addEventListener("click", () => {
+      const action = b.getAttribute("data-action");
+      if (typeof ACTIONS[action] === "function") ACTIONS[action](b);
+    });
+  });
+}
+
+/** ---------- Scenes ---------- */
+function render(){
+  updateHUD();
+
+  if (GAME.scene === "start") renderStart();
+  else if (GAME.scene === "leads") renderLeads();
+  else if (GAME.scene === "decision") renderDecision();
+  else if (GAME.scene === "recap") renderRecap();
+  else if (GAME.scene === "final") renderFinal();
+
+  wireButtons();
+}
+
+function renderStart(){
+  sceneTitle.textContent = "Start a New Edition";
+  sceneHint.textContent = "Choose your first lead. Three rounds. Your legacy depends on your calls.";
+  sceneBody.innerHTML = `
+    <div class="card">
+      <h3>How to play</h3>
+      <p>
+        Each round, pick <b>one</b> story lead. Then make <b>one</b> editorial decision.
+        You’ll also answer an <b>Ethics Check</b> that can boost or damage Fairness and Trust.
+      </p>
+      <div class="footerRow">
+        <button class="primary" data-action="startGame">Start Game</button>
+        <div class="note">Keyboard: <span class="kbd">Enter</span> to start</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderLeads(){
+  const roundObj = ROUNDS[GAME.round-1];
+  sceneTitle.textContent = `Round ${GAME.round}: Story Leads`;
+  sceneHint.textContent = roundObj.dateLine;
+
+  const leadCards = roundObj.leads.map((lead, idx) => `
+    <div class="card">
+      <h3>${idx+1}. ${lead.headline}</h3>
+      <p>${lead.dek}</p>
+      <div class="impact">
+        <span class="tag">Credibility: <b>${lead.credibility}</b></span>
+        <span class="tag">Stakes: <b>${lead.stakes}</b></span>
+        ${lead.indigenous ? `<span class="tag">Indigenous impact: <b>likely</b></span>` : `<span class="tag">Indigenous impact: <b>unclear</b></span>`}
+      </div>
+      <div class="btns">
+        <button class="primary" data-action="pickLead" data-lead="${lead.id}">Publish this lead</button>
+      </div>
+    </div>
+  `).join("");
+
+  sceneBody.innerHTML = `
+    <div class="cards">${leadCards}</div>
+    <div class="footerRow">
+      <div class="note">Use keys <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> to pick a lead.</div>
+    </div>
+  `;
+}
+
+function renderDecision(){
+  const roundObj = ROUNDS[GAME.round-1];
+  const lead = roundObj.leads.find(l => l.id === GAME.picked);
+  sceneTitle.textContent = `Round ${GAME.round}: Editorial Decision`;
+  sceneHint.textContent = `For “${lead.headline}” — choose one editorial call.`;
+
+  const decisionCards = lead.decisions.map((d, idx)=>`
+    <div class="card">
+      <h3>${idx+1}. ${d.label}</h3>
+      ${deltaTags(d.delta)}
+      <div class="btns">
+        <button class="primary" data-action="pickDecision" data-decision="${d.id}">Choose this</button>
+      </div>
+      <p style="margin-top:10px"><i>${d.note}</i></p>
+    </div>
+  `).join("");
+
+  // Ethics check options
+  const eth = roundObj.ethicsCheck;
+  const ethicsCards = eth.options.map((o)=>`
+    <div class="card">
+      <h3>${o.label}</h3>
+      ${deltaTags(o.delta)}
+      <div class="btns">
+        <button data-action="pickEthics" data-ethics="${o.id}">Select</button>
+      </div>
+      <p style="margin-top:10px"><i>${o.note}</i></p>
+    </div>
+  `).join("");
+
+  sceneBody.innerHTML = `
+    <div class="cards">
+      <div class="card">
+        <h3>Chosen lead: ${lead.headline}</h3>
+        <p>${lead.dek}</p>
+      </div>
+
+      <div class="card">
+        <h3>Editorial decision</h3>
+        <p>Pick one approach for how you publish.</p>
+      </div>
+      ${decisionCards}
+
+      <div class="card">
+        <h3>Ethics Check</h3>
+        <p><b>${eth.q}</b></p>
+      </div>
+      ${ethicsCards}
+    </div>
+
+    <div class="footerRow">
+      <div class="note">
+        Hint: Choose an editorial decision first, then an ethics option.
+      </div>
+    </div>
+  `;
+}
+
+function renderRecap(){
+  const { acc, spd, fair, trust, points, notes } = GAME.roundDelta;
+  sceneTitle.textContent = `Round ${GAME.round}: Result`;
+  sceneHint.textContent = `You earned ${points} points this round.`;
+
+  const delta = {acc, spd, fair, trust};
+  sceneBody.innerHTML = `
+    <div class="card">
+      <h3>Impact</h3>
+      ${deltaTags(delta)}
+      <p style="margin-top:10px">${notes.map(n=>`• ${n}`).join("<br/>")}</p>
+    </div>
+    <div class="card">
+      <h3>Round score</h3>
+      <p>
+        <b>${points}</b> points.
+        ${points >= 80 ? "A strong, credible edition." : points >= 55 ? "A mixed edition—some tradeoffs." : "A rough edition with reputational damage."}
+      </p>
+      <div class="footerRow">
+        <button class="primary" data-action="nextRound">${GAME.round < 3 ? "Next Round" : "See Final Legacy"}</button>
+        <div class="note">Keyboard: <span class="kbd">Enter</span> to continue</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderFinal(){
+  sceneTitle.textContent = "Final Legacy";
+  sceneHint.textContent = "Your paper’s reputation in Silver Bend is set.";
+
+  const legacy = legacyFromTotal(GAME.totalScore);
+  const insight = mediaInsight(GAME.rep);
+
+  sceneBody.innerHTML = `
+    <div class="cards">
+      <div class="card">
+        <h3>Final Score</h3>
+        <p style="font-size:18px"><b>${GAME.totalScore}</b> / 300</p>
+        <p class="note">Reputation meter reflects cumulative editorial tradeoffs (0–100 each).</p>
+      </div>
+
+      <div class="card">
+        <h3>Legacy: ${legacy.name}</h3>
+        <p>${legacy.desc}</p>
+      </div>
+
+      <div class="card">
+        <h3>Media Literacy Insight</h3>
+        <p><b>${insight.k} was your weakest area.</b> ${insight.t}</p>
+      </div>
+
+      <div class="card">
+        <h3>Replay?</h3>
+        <p>Try a different editorial philosophy: prioritize speed, or build trust slowly—then compare outcomes.</p>
+        <div class="btns">
+          <button class="primary" data-action="restart">Play Again</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/** ---------- Actions ---------- */
+const ACTIONS = {
+  startGame(){
+    GAME.round = 1;
+    GAME.totalScore = 0;
+    GAME.streak = 0;
+    GAME.rep = { acc:50, spd:50, fair:50, trust:50 };
+    GAME.picked = null;
+    GAME.decisionPicked = null;
+    GAME.roundDelta = null;
+    setLog("Edition opened. Choose your first lead.");
+    GAME.scene = "leads";
+    render();
+  },
+
+  pickLead(btnEl){
+    const leadId = btnEl.getAttribute("data-lead");
+    GAME.picked = leadId;
+    GAME.decisionPicked = null;
+    GAME.roundDelta = null;
+    setLog(`Round ${GAME.round}: You selected a lead. Now make an editorial decision + ethics check.`);
+    GAME.scene = "decision";
+    render();
+  },
+
+  pickDecision(btnEl){
+    const decisionId = btnEl.getAttribute("data-decision");
+    GAME.decisionPicked = decisionId;
+    setLog(`Round ${GAME.round}: Editorial decision selected. Now choose an ethics option to finalize the round.`);
+  },
+
+  pickEthics(btnEl){
+    // Must have decision selected first
+    if (!GAME.decisionPicked){
+      setLog(`Round ${GAME.round}: Pick an editorial decision first, then complete the ethics check.`);
+      return;
+    }
+
+    const roundObj = ROUNDS[GAME.round-1];
+    const lead = roundObj.leads.find(l => l.id === GAME.picked);
+    const decision = lead.decisions.find(d => d.id === GAME.decisionPicked);
+
+    const ethicsId = btnEl.getAttribute("data-ethics");
+    const ethics = roundObj.ethicsCheck.options.find(o => o.id === ethicsId);
+
+    // Combine deltas
+    const combined = {
+      acc: (decision.delta.acc||0),
+      spd: (decision.delta.spd||0),
+      fair: (decision.delta.fair||0) + (ethics.delta.fair||0),
+      trust: (decision.delta.trust||0) + (ethics.delta.trust||0),
+    };
+
+    // Update reputation
+    applyDelta(combined);
+
+    // Compute points and streak
+    const pts = pointsFromDelta(combined);
+    GAME.totalScore += pts;
+
+    if (pts >= 70) GAME.streak += 1;
+    else GAME.streak = 0;
+
+    const notes = [
+      `Story choice: “${lead.headline}”`,
+      `Editorial call: ${decision.note}`,
+      `Ethics check: ${ethics.note}`
+    ];
+
+    GAME.roundDelta = { ...combined, points: pts, notes };
+    setLog(`Round ${GAME.round} complete. Score: ${pts}. Total: ${GAME.totalScore}.`);
+    GAME.scene = "recap";
+    render();
+  },
+
+  nextRound(){
+    if (GAME.round < 3){
+      GAME.round += 1;
+      GAME.picked = null;
+      GAME.decisionPicked = null;
+      GAME.roundDelta = null;
+      setLog(`Round ${GAME.round}: Choose your next lead.`);
+      GAME.scene = "leads";
+    } else {
+      GAME.scene = "final";
+    }
+    render();
+  },
+
+  restart(){
+    resetGame();
+  }
+};
+
+function resetGame(){
+  GAME.scene = "start";
+  GAME.round = 0;
+  GAME.totalScore = 0;
+  GAME.streak = 0;
+  GAME.rep = { acc:50, spd:50, fair:50, trust:50 };
+  GAME.picked = null;
+  GAME.decisionPicked = null;
+  GAME.roundDelta = null;
+  setLog("Start the game to begin your editorial legacy.");
+  render();
+}
+
+/** ---------- Keyboard controls ---------- */
+window.addEventListener("keydown", (e)=>{
+  const key = e.key;
+
+  if (GAME.scene === "start" && (key === "Enter" || key === " ")){
+    ACTIONS.startGame();
+    return;
+  }
+
+  if (GAME.scene === "leads"){
+    const idx = (key === "1" ? 0 : key === "2" ? 1 : key === "3" ? 2 : -1);
+    if (idx >= 0){
+      const lead = ROUNDS[GAME.round-1].leads[idx];
+      if (lead){
+        GAME.picked = lead.id;
+        GAME.scene = "decision";
+        setLog(`Round ${GAME.round}: You selected a lead. Now make an editorial decision + ethics check.`);
+        render();
+      }
+    }
+    return;
+  }
+
+  if (GAME.scene === "recap" && key === "Enter"){
+    ACTIONS.nextRound();
+    return;
+  }
+});
+
+/** ---------- Init ---------- */
+resetGame();
+</script>
+</body>
+</html>
